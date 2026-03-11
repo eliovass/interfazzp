@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>NEXUS GPU - Performance Control</title>
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nexus: {
+              green: '#76b900',
+              darker: '#0a0a0a',
+              card: 'rgba(20, 20, 20, 0.7)',
+              accent: '#3ddc84'
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'spin-slow': 'spin 12s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-15px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Styles for Glassmorphism and Background Effects -->
+<style data-purpose="custom-glassmorphism">
+    .glass-panel {
+      background: rgba(25, 25, 25, 0.6);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+    }
+    .neon-glow-green {
+      box-shadow: 0 0 15px rgba(118, 185, 0, 0.4);
+    }
+    .text-glow {
+      text-shadow: 0 0 10px rgba(118, 185, 0, 0.6);
+    }
+    body {
+      background-color: #050505;
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+<style data-purpose="background-animations">
+    .grid-overlay {
+      background-image: linear-gradient(rgba(118, 185, 0, 0.05) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(118, 185, 0, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      perspective: 1000px;
+      transform: rotateX(60deg) translateY(-200px);
+      height: 200%;
+      width: 200%;
+      position: absolute;
+      top: 0;
+      left: -50%;
+      z-index: -1;
+      animation: grid-move 20s linear infinite;
+    }
+    @keyframes grid-move {
+      from { transform: rotateX(60deg) translateY(0); }
+      to { transform: rotateX(60deg) translateY(-40px); }
+    }
+  </style>
+</head>
+<body class="text-white">
+<!-- BEGIN: Background Canvas -->
+<div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+<div class="grid-overlay"></div>
+<!-- Moving Light Particles Canvas -->
+<canvas class="absolute inset-0" id="particleCanvas"></canvas>
+</div>
+<!-- END: Background Canvas -->
+<main class="min-h-screen flex flex-col pb-24">
+<!-- BEGIN: Header -->
+<header class="p-6 flex justify-between items-center bg-black/40 backdrop-blur-md sticky top-0 z-50">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 bg-nexus-green rounded-sm rotate-45 flex items-center justify-center shadow-[0_0_15px_rgba(118,185,0,0.8)]">
+<div class="w-4 h-4 bg-black rotate-45"></div>
+</div>
+<h1 class="text-xl font-black tracking-tighter italic">NEXUS <span class="text-nexus-green">GPU</span></h1>
+</div>
+<div class="flex gap-4">
+<button class="p-2 glass-panel rounded-full text-nexus-green">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</header>
+<!-- END: Header -->
+<!-- BEGIN: Hero Section -->
+<section class="relative px-6 py-4 flex flex-col items-center justify-center overflow-hidden">
+<!-- Glow behind GPU -->
+<div class="absolute w-64 h-64 bg-nexus-green/20 blur-[100px] -z-10 animate-pulse-slow"></div>
+<!-- GPU Image Placeholder Container -->
+<div class="w-full aspect-[4/3] flex items-center justify-center relative animate-float">
+<img alt="High-end NEXUS GPU with glowing fans" class="w-full h-auto object-contain drop-shadow-[0_0_30px_rgba(118,185,0,0.4)]" id="gpuImage" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1RT_LYym_JJZDrsMXkSAFcmQ1qz0FNNHKQLfbGzUcdUUCjABtwaIzVGKacMmQvRzQ7-rJcEp2DHsEzBDQxssKJE95ZVyUSM2e1krQTMdtfVWpkgZfUIMahoWG3d9tJk5CSmqpPf39v7xksMs94i7kk8GDjqhomQI_3OKyhd0kg9sK0Uv1JSXHMY04E5E3m-1JTTyour7YC1gfcXBZE7LvvvePXalEDSrH25OUox3dZqdMJEkA2gIy_eiDPBnhM2gdgbQ9ik92rSM"/>
+<!-- Motion blur element overlay -->
+<div class="absolute inset-0 bg-gradient-to-t from-nexus-darker via-transparent to-transparent opacity-60"></div>
+</div>
+<div class="text-center -mt-8 relative z-10">
+<span class="text-xs font-bold tracking-[0.4em] text-nexus-green uppercase">Premium Edition</span>
+<h2 class="text-3xl font-extrabold italic mt-1">RTX 5090 <span class="text-nexus-green">ULTRA</span></h2>
+</div>
+</section>
+<!-- END: Hero Section -->
+<!-- BEGIN: Monitoring Widgets -->
+<section class="grid grid-cols-2 gap-4 px-6 mt-6">
+<!-- Temperature Gauge -->
+<div class="glass-panel rounded-3xl p-5 flex flex-col items-center justify-center aspect-square relative overflow-hidden">
+<div class="absolute -top-10 -right-10 w-24 h-24 bg-nexus-green/10 blur-3xl"></div>
+<svg class="w-24 h-24 -rotate-90">
+<circle cx="48" cy="48" fill="transparent" r="40" stroke="rgba(255,255,255,0.05)" stroke-width="6"></circle>
+<circle class="drop-shadow-[0_0_5px_rgba(118,185,0,0.8)]" cx="48" cy="48" fill="transparent" r="40" stroke="url(#gradientGreen)" stroke-dasharray="180 251" stroke-linecap="round" stroke-width="8"></circle>
+<defs>
+<lineargradient id="gradientGreen" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#76b900"></stop>
+<stop offset="100%" stop-color="#3ddc84"></stop>
+</lineargradient>
+</defs>
+</svg>
+<div class="absolute flex flex-col items-center">
+<span class="text-2xl font-black text-glow">58°C</span>
+<span class="text-[10px] uppercase tracking-widest text-white/50">GPU Temp</span>
+</div>
+</div>
+<!-- Clock Speed Gauge -->
+<div class="glass-panel rounded-3xl p-5 flex flex-col items-center justify-center aspect-square relative">
+<canvas class="w-full h-12 mb-4" id="clockSpeedWave"></canvas>
+<div class="flex flex-col items-center">
+<span class="text-2xl font-black italic">2850 <span class="text-sm font-light">MHz</span></span>
+<span class="text-[10px] uppercase tracking-widest text-white/50 mt-1">Clock Speed</span>
+</div>
+</div>
+<!-- Fan Speed Card (Wide) -->
+<div class="glass-panel rounded-3xl p-5 flex items-center justify-between col-span-2">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center animate-spin-slow">
+<svg class="h-8 w-8 text-nexus-green" fill="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"></path><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0 8c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"></path>
+</svg>
+</div>
+<div>
+<p class="text-xs text-white/50 uppercase tracking-tighter">Fan Status</p>
+<p class="text-xl font-bold">Active <span class="text-nexus-green">65%</span></p>
+</div>
+</div>
+<div class="h-1 w-32 bg-white/10 rounded-full overflow-hidden">
+<div class="h-full bg-nexus-green w-[65%] shadow-[0_0_10px_#76b900]"></div>
+</div>
+</div>
+</section>
+<!-- END: Monitoring Widgets -->
+<!-- BEGIN: Performance Boost Section -->
+<section class="px-6 mt-10 mb-8 flex flex-col items-center">
+<div class="relative group">
+<!-- Glowing Aura behind button -->
+<div class="absolute inset-0 bg-nexus-green/40 blur-2xl rounded-full scale-125 opacity-50 animate-pulse group-active:scale-150 transition-transform duration-300"></div>
+<button class="relative z-10 w-48 h-48 rounded-full border-4 border-nexus-green bg-black flex flex-col items-center justify-center gap-2 overflow-hidden transition-all active:scale-95 shadow-[0_0_40px_rgba(118,185,0,0.5)]" id="boostBtn">
+<!-- Glass reflection -->
+<div class="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/10 to-transparent"></div>
+<svg class="h-12 w-12 text-nexus-green" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="text-xl font-black italic tracking-wider">BOOST</span>
+<span class="text-[10px] text-nexus-green font-bold animate-pulse">OPTIMIZING...</span>
+</button>
+</div>
+<p class="mt-4 text-white/40 text-xs font-medium uppercase tracking-[0.2em]">Hold to engage overclock</p>
+</section>
+<!-- END: Performance Boost Section -->
+</main>
+<!-- BEGIN: Navigation Bar -->
+<nav class="fixed bottom-0 left-0 right-0 glass-panel rounded-t-[40px] px-8 py-5 flex justify-between items-center z-[100] border-t border-white/10">
+<a class="text-nexus-green flex flex-col items-center" href="#">
+<svg class="h-7 w-7" fill="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"></path>
+</svg>
+<span class="text-[10px] mt-1 font-bold">DASHBOARD</span>
+</a>
+<a class="text-white/40 flex flex-col items-center" href="#">
+<svg class="h-7 w-7" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="text-[10px] mt-1 font-bold">STATS</span>
+</a>
+<a class="text-white/40 flex flex-col items-center" href="#">
+<svg class="h-7 w-7" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="text-[10px] mt-1 font-bold">TWEAK</span>
+</a>
+<a class="text-white/40 flex flex-col items-center" href="#">
+<svg class="h-7 w-7" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="text-[10px] mt-1 font-bold">PROFILE</span>
+</a>
+</nav>
+<!-- END: Navigation Bar -->
+<!-- BEGIN: Interactive Logic Scripts -->
+<script data-purpose="background-particles">
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function initCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2;
+        this.speedY = Math.random() * 0.5 + 0.2;
+        this.opacity = Math.random() * 0.5;
+      }
+      update() {
+        this.y -= this.speedY;
+        if (this.y < 0) this.reset();
+      }
+      draw() {
+        ctx.fillStyle = `rgba(118, 185, 0, ${this.opacity})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function createParticles() {
+      for (let i = 0; i < 50; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    initCanvas();
+    createParticles();
+    animateParticles();
+    window.addEventListener('resize', initCanvas);
+  </script>
+<script data-purpose="monitoring-waves">
+    const waveCanvas = document.getElementById('clockSpeedWave');
+    const waveCtx = waveCanvas.getContext('2d');
+    let offset = 0;
+
+    function drawWave() {
+      waveCanvas.width = waveCanvas.offsetWidth;
+      waveCanvas.height = waveCanvas.offsetHeight;
+      waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+      
+      waveCtx.beginPath();
+      waveCtx.strokeStyle = '#76b900';
+      waveCtx.lineWidth = 2;
+      
+      for (let x = 0; x < waveCanvas.width; x++) {
+        const y = waveCanvas.height / 2 + Math.sin(x * 0.05 + offset) * 10;
+        if (x === 0) waveCtx.moveTo(x, y);
+        else waveCtx.lineTo(x, y);
+      }
+      
+      waveCtx.stroke();
+      offset += 0.1;
+      requestAnimationFrame(drawWave);
+    }
+    drawWave();
+  </script>
+<script data-purpose="boost-interaction">
+    const boostBtn = document.getElementById('boostBtn');
+    boostBtn.addEventListener('click', () => {
+      // Small vibration effect or visual feedback
+      boostBtn.classList.add('scale-110');
+      setTimeout(() => boostBtn.classList.remove('scale-110'), 200);
+      
+      // Flash the screen slightly
+      const flash = document.createElement('div');
+      flash.className = 'fixed inset-0 bg-nexus-green opacity-20 z-[200] pointer-events-none';
+      document.body.appendChild(flash);
+      setTimeout(() => flash.remove(), 100);
+    });
+  </script>
+<!-- END: Interactive Logic Scripts -->
+</body></html>
